@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Byte Brainiacs // Hackathon 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a13;
+  --bg-alt:#101018;
+  --line:#232231;
+  --lime:#2fd9c5;
+  --cyan:#a78bfa;
+  --pink:#f24b93;
+  --white:#f5f4f8;
+  --gray:#8f8da3;
+  --gray-dim:#5b5970;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.02em;line-height:1.02;}
+.mono{font-family:'JetBrains Mono',monospace;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;}
+input,select{font-family:'JetBrains Mono',monospace;}
+::selection{background:var(--lime);color:#000;}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px;}
+
+/* ---------- NAV ---------- */
+.nav{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  background:rgba(8,9,10,0.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono';font-weight:700;font-size:16px;letter-spacing:0;}
+.logo-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:3px;width:26px;height:26px;flex-shrink:0;}
+.logo-grid i{border-radius:5px;display:block;}
+.logo-text{color:var(--white);}
+.logo-text .prompt{color:var(--lime);margin-right:2px;}
+.nav-links{display:flex;gap:36px;font-family:'JetBrains Mono';font-size:13px;letter-spacing:0.04em;font-weight:500;}
+.nav-links a{color:var(--gray);padding-bottom:4px;border-bottom:2px solid transparent;transition:color .2s;}
+.nav-links a:hover{color:var(--white);}
+.nav-links a.active{color:var(--lime);border-color:var(--lime);}
+@media(max-width:720px){.nav{padding:16px 20px;}.nav-links{gap:18px;font-size:11px;}}
+
+/* ---------- LAYOUT UTIL ---------- */
+.page{display:none;}
+.page.active{display:block;}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px;}
+@media(max-width:720px){.wrap{padding:0 20px;}}
+.eyebrow{color:var(--lime);font-family:'JetBrains Mono';font-size:13px;letter-spacing:0.08em;margin-bottom:18px;display:block;}
+section{padding:100px 0;border-top:1px solid var(--line);position:relative;}
+
+/* ---------- HERO ---------- */
+.hero{
+  padding:70px 0 0 0;position:relative;overflow:hidden;border-top:none;
+  background:
+    radial-gradient(ellipse 900px 500px at 80% 10%, rgba(167,139,250,0.10), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 40%, rgba(47,217,197,0.08), transparent 60%),
+    radial-gradient(ellipse 500px 400px at 60% 80%, rgba(242,75,147,0.05), transparent 60%);
+}
+.hero-cubes{position:absolute;right:6%;top:70px;pointer-events:none;z-index:0;}
+.deco-grid{display:grid;grid-template-columns:repeat(4,34px);grid-template-rows:repeat(2,34px);gap:10px;opacity:0.9;}
+.deco-grid i{border-radius:8px;background:#16151f;border:1px solid var(--line);}
+@media(max-width:900px){.hero-cubes{display:none;}}
+.hero-inner{position:relative;z-index:1;}
+.eq-badge{
+  display:inline-flex;align-items:center;gap:10px;color:var(--pink);font-size:12px;letter-spacing:0.1em;
+  margin:16px 0 22px;
+}
+.eq-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;}
+.eq-bars i{width:3px;background:var(--cyan);display:block;border-radius:1px;animation:eq 1s ease-in-out infinite;}
+.eq-bars i:nth-child(1){height:40%;animation-delay:0s;background:var(--cyan);}
+.eq-bars i:nth-child(2){height:100%;animation-delay:.15s;background:var(--lime);}
+.eq-bars i:nth-child(3){height:65%;animation-delay:.3s;background:var(--pink);}
+.eq-bars i:nth-child(4){height:80%;animation-delay:.45s;background:var(--cyan);}
+@keyframes eq{0%,100%{transform:scaleY(0.4);}50%{transform:scaleY(1);}}
+@media(prefers-reduced-motion:reduce){.eq-bars i{animation:none;}}
+.hero h1{font-size:clamp(48px,8vw,96px);text-transform:uppercase;}
+.hero h1 .l1{color:var(--white);display:block;}
+.hero h1 .l2{color:var(--lime);display:block;}
+.hero h1 .l3{color:var(--cyan);display:block;}
+.hero p.sub{max-width:560px;color:var(--gray);font-size:17px;line-height:1.6;margin:26px 0 34px;}
+.btn-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:60px;}
+.btn{
+  padding:16px 26px;font-family:'JetBrains Mono';font-weight:700;font-size:13px;
+  letter-spacing:0.04em;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s ease, background .15s ease;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--lime);color:#000;}
+.btn-primary:hover{background:#e8ff7a;}
+.btn-outline{border:1px solid #34383e;color:var(--white);background:transparent;}
+.btn-outline:hover{border-color:var(--white);}
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-bottom:none;
+}
+.stat-cell{padding:26px 24px;border-right:1px solid var(--line);}
+.stat-cell:last-child{border-right:none;}
+.stat-num{font-family:'Space Grotesk';font-weight:700;font-size:clamp(22px,3vw,34px);color:var(--lime);}
+.stat-label{font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);letter-spacing:0.06em;margin-top:4px;text-transform:uppercase;}
+@media(max-width:720px){.stats-row{grid-template-columns:repeat(2,1fr);}.stat-cell:nth-child(2){border-right:none;}}
+
+.ticker-wrap{
+  background:var(--lime);color:#000;overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);
+  font-family:'JetBrains Mono';font-weight:700;font-size:14px;letter-spacing:0.03em;
+}
+.ticker{display:inline-block;padding:14px 0;animation:scroll 22s linear infinite;}
+.ticker span{margin:0 28px;}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ---------- ABOUT ---------- */
+.about-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:60px;align-items:start;}
+.about-grid h2{font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;}
+.about-grid p{color:var(--gray);font-size:16px;line-height:1.75;margin-bottom:18px;}
+.about-grid .hl{color:var(--lime);font-weight:600;}
+.info-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px;}
+.info-card{border:1px solid var(--line);padding:22px;}
+.info-card .ic-top{display:flex;align-items:center;gap:8px;color:var(--gray-dim);font-family:'JetBrains Mono';font-size:11px;letter-spacing:0.06em;margin-bottom:10px;text-transform:uppercase;}
+.info-card .ic-val{font-family:'Space Grotesk';font-weight:700;font-size:19px;}
+.map-link{display:flex;width:fit-content;align-items:center;gap:6px;font-family:'JetBrains Mono';font-weight:500;font-size:12px;color:var(--lime);margin-top:10px;border-bottom:1px solid transparent;transition:border-color .2s;}
+.map-link:hover{border-color:var(--lime);}
+@media(max-width:820px){.about-grid{grid-template-columns:1fr;}.info-cards{grid-template-columns:1fr;}}
+
+/* ---------- TRACKS ---------- */
+.tracks-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:46px;flex-wrap:wrap;}
+.tracks-head h2{font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;}
+.tracks-head p{color:var(--gray);max-width:340px;font-size:15px;line-height:1.6;}
+.tracks-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);}
+.track-card{
+  padding:30px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  transition:background .2s, border-color .2s; position:relative; cursor:default;
+}
+.track-card:nth-child(4n){border-right:none;}
+.track-card:hover{background:#101214;}
+.track-card.hl{border-left:3px solid var(--lime);}
+.track-icon{
+  width:38px;height:38px;border:1px solid var(--line);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:var(--lime);margin-bottom:26px;font-size:16px;
+}
+.track-num{font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);letter-spacing:0.06em;margin-bottom:8px;text-transform:uppercase;}
+.track-name{font-family:'Space Grotesk';font-weight:700;font-size:18px;}
+@media(max-width:900px){.tracks-grid{grid-template-columns:repeat(2,1fr);}.track-card:nth-child(4n){border-right:1px solid var(--line);}.track-card:nth-child(2n){border-right:none;}}
+@media(max-width:520px){.tracks-grid{grid-template-columns:1fr;}.track-card{border-right:none !important;}}
+
+/* ---------- SCHEDULE ---------- */
+.sched-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+.sched-card{background:var(--bg);padding:34px 30px;}
+.sched-day{font-family:'JetBrains Mono';color:var(--lime);font-size:12px;letter-spacing:0.06em;font-weight:700;}
+.sched-date{font-family:'JetBrains Mono';color:var(--gray-dim);font-size:12px;margin-bottom:20px;}
+.sched-title{font-family:'Space Grotesk';font-weight:700;font-size:22px;margin-bottom:12px;}
+.sched-desc{color:var(--gray);font-size:14px;line-height:1.6;}
+@media(max-width:820px){.sched-grid{grid-template-columns:1fr;}}
+
+/* ---------- PRIZES ---------- */
+.prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+.prize-card{background:var(--bg);padding:40px 34px;}
+.prize-num{font-family:'Space Grotesk';font-weight:700;font-size:56px;}
+.prize-num.c1{color:var(--lime);}
+.prize-num.c2{color:var(--cyan);}
+.prize-num.c3{color:var(--pink);}
+.prize-label{font-family:'JetBrains Mono';color:var(--gray-dim);font-size:11px;letter-spacing:0.06em;margin:18px 0 6px;text-transform:uppercase;}
+.prize-amt{font-family:'Space Grotesk';font-weight:700;font-size:26px;}
+@media(max-width:820px){.prize-grid{grid-template-columns:1fr;}}
+
+/* ---------- SPONSORS ---------- */
+.sponsor-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:36px 0;}
+.sponsor-track{display:flex;gap:80px;animation:scroll 18s linear infinite;white-space:nowrap;}
+.sponsor-track span{font-family:'Space Grotesk';font-weight:700;font-size:26px;color:#3a3d42;letter-spacing:0.03em;}
+
+/* ---------- FAQ ---------- */
+.faq-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:60px;}
+.faq-grid h2{font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;}
+.faq-item{border-bottom:1px solid var(--line);padding:22px 0;cursor:pointer;}
+.faq-item:first-child{border-top:1px solid var(--line);}
+.faq-q{display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk';font-weight:700;font-size:17px;}
+.faq-q .chev{color:var(--lime);font-size:14px;transition:transform .2s;}
+.faq-item.open .chev{transform:rotate(90deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+.faq-item.open .faq-a{max-height:120px;}
+.faq-a p{color:var(--gray);font-size:14px;line-height:1.7;padding-top:14px;max-width:520px;}
+@media(max-width:820px){.faq-grid{grid-template-columns:1fr;}}
+
+/* ---------- CTA ---------- */
+.cta{text-align:center;border-top:1px solid var(--line);padding:120px 0;}
+.cta .mono{color:var(--lime);font-size:13px;letter-spacing:0.08em;}
+.cta h2{font-size:clamp(30px,6vw,58px);text-transform:uppercase;margin:20px auto 18px;max-width:820px;}
+.cta p{color:var(--gray);max-width:440px;margin:0 auto 34px;font-size:15px;}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--line);padding:50px 0 30px;}
+.foot-grid{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.foot-links{display:flex;gap:28px;font-family:'JetBrains Mono';font-size:12px;color:var(--gray);}
+.foot-links a:hover{color:var(--white);}
+.foot-copy{font-family:'JetBrains Mono';font-size:12px;color:var(--gray-dim);}
+
+/* ---------- REGISTER PAGE ---------- */
+.reg-header{padding:60px 0 40px;}
+.reg-header .mono{color:var(--lime);font-size:13px;letter-spacing:0.06em;}
+.reg-header h1{font-size:clamp(32px,5vw,52px);text-transform:uppercase;margin:16px 0 10px;}
+.reg-header p{color:var(--gray);font-size:15px;}
+.card-block{border:1px solid var(--line);padding:30px;margin-bottom:24px;}
+.card-block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.card-block-head .tag{font-family:'JetBrains Mono';color:var(--lime);font-size:13px;letter-spacing:0.05em;font-weight:700;text-transform:uppercase;}
+.remove-btn{border:1px solid var(--line);background:transparent;color:var(--gray);padding:8px 14px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:0.05em;}
+.remove-btn:hover{border-color:var(--pink);color:var(--pink);}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.field label{display:block;font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);letter-spacing:0.06em;margin-bottom:8px;text-transform:uppercase;}
+.field label .req{color:var(--pink);}
+.field input,.field select{
+  width:100%;background:var(--bg-alt);border:1px solid var(--line);color:var(--white);
+  padding:13px 14px;font-size:13px;transition:border-color .2s;
+}
+.field input::placeholder{color:var(--gray-dim);}
+.field input:focus,.field select:focus{border-color:var(--lime);}
+@media(max-width:720px){.field-grid{grid-template-columns:1fr;}}
+.add-teammate{
+  width:100%;border:1px dashed var(--line);background:transparent;color:var(--white);
+  padding:18px;font-family:'JetBrains Mono';font-size:13px;letter-spacing:0.05em;margin-bottom:30px;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,color .2s;
+}
+.add-teammate:hover{border-color:var(--lime);color:var(--lime);}
+.add-teammate:disabled{opacity:0.35;cursor:not-allowed;}
+.reg-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;flex-wrap:wrap;gap:16px;}
+.team-size-label{font-family:'JetBrains Mono';font-size:13px;color:var(--gray);}
+.team-size-label b{color:var(--lime);}
+
+/* ---------------- FEE BOX ---------------- */
+.fee-box{
+  border:1px solid var(--line);background:var(--bg-alt);padding:22px 28px;margin-bottom:24px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+}
+.fee-label{color:var(--gray-dim);font-size:11px;letter-spacing:0.08em;display:block;margin-bottom:4px;}
+.fee-calc{color:var(--gray);font-size:13px;}
+.fee-total{font-family:'Space Grotesk';font-weight:700;font-size:30px;color:var(--lime);}
+
+/* ---------------- ID CARD UPLOAD ---------------- */
+.idcard-upload{margin-top:2px;}
+.idcard-drop{
+  display:flex;align-items:center;gap:14px;border:1px dashed var(--line);padding:18px;cursor:pointer;
+  transition:border-color .2s,background .2s;
+}
+.idcard-drop:hover{border-color:var(--cyan);background:rgba(167,139,250,0.04);}
+.idcard-icon{font-size:24px;}
+.idcard-text{font-size:13px;color:var(--gray);line-height:1.5;}
+.idcard-hint{color:var(--gray-dim);font-size:11px;font-family:'JetBrains Mono';}
+.idcard-preview{display:flex;align-items:center;gap:16px;border:1px solid var(--line);padding:12px;}
+.idcard-preview img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);}
+.idcard-preview-meta{display:flex;flex-direction:column;gap:8px;flex:1;}
+.idcard-filename{font-size:12px;color:var(--gray);word-break:break-all;}
+.idcard-remove{
+  align-self:flex-start;background:transparent;border:1px solid var(--line);color:var(--pink);
+  padding:6px 12px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:0.04em;
+}
+.idcard-remove:hover{border-color:var(--pink);}
+
+/* ---------------- PAYMENT MODAL ---------------- */
+.pay-overlay{
+  position:fixed;inset:0;background:rgba(5,5,9,0.8);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:998;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;padding:20px;
+}
+.pay-overlay.show{opacity:1;pointer-events:auto;}
+.pay-modal{
+  background:var(--bg);border:1px solid var(--line);width:100%;max-width:420px;padding:28px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.6);
+}
+.pay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.pay-close{background:transparent;color:var(--gray);font-size:14px;padding:4px 8px;}
+.pay-close:hover{color:var(--white);}
+.pay-amount-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line);}
+.pay-sub{font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px;}
+.pay-team{font-family:'Space Grotesk';font-weight:700;font-size:16px;}
+.pay-amount{font-family:'Space Grotesk';font-weight:700;font-size:26px;color:var(--lime);}
+.pay-methods{display:flex;gap:10px;margin-bottom:20px;}
+.pay-method{
+  flex:1;padding:12px;border:1px solid var(--line);background:transparent;color:var(--gray);
+  font-family:'JetBrains Mono';font-size:13px;font-weight:600;
+}
+.pay-method.active{border-color:var(--lime);color:var(--lime);background:rgba(47,217,197,0.06);}
+.pay-form .field{margin-bottom:16px;}
+.pay-secure{text-align:center;color:var(--gray-dim);font-size:11px;letter-spacing:0.04em;margin-top:14px;}
+.pay-step#payStepProcessing,.pay-step#payStepSuccess{flex-direction:column;align-items:center;text-align:center;padding:30px 0;}
+.pay-spinner{
+  width:44px;height:44px;border:3px solid var(--line);border-top-color:var(--lime);border-radius:50%;
+  animation:spin .8s linear infinite;margin-bottom:22px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pay-processing-text{color:var(--white);font-size:13px;letter-spacing:0.06em;margin-bottom:8px;}
+.pay-processing-sub{color:var(--gray-dim);font-size:12px;}
+.pay-check{
+  width:56px;height:56px;border-radius:50%;background:rgba(47,217,197,0.12);color:var(--lime);
+  display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:18px;
+}
+.pay-success-title{font-family:'Space Grotesk';font-weight:700;font-size:20px;margin-bottom:10px;}
+.pay-success-sub{color:var(--gray);font-size:13px;margin-bottom:6px;}
+.pay-success-amt{color:var(--lime);font-size:18px;font-weight:700;}
+
+/* ---------------- ID CARD VIEWER (dashboard) ---------------- */
+.pay-cell{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.idcard-view-btn{
+  background:transparent;border:1px solid var(--line);color:var(--gray);padding:4px 10px;
+  font-family:'JetBrains Mono';font-size:11px;border-radius:3px;
+}
+.idcard-view-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.idcard-overlay{
+  position:fixed;inset:0;background:rgba(5,5,9,0.8);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:998;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;padding:20px;
+}
+.idcard-overlay.show{opacity:1;pointer-events:auto;}
+.idcard-modal{background:var(--bg);border:1px solid var(--line);width:100%;max-width:520px;padding:28px;max-height:80vh;overflow-y:auto;}
+.idcard-gallery{display:flex;flex-direction:column;gap:16px;}
+.idcard-gallery-item{border:1px solid var(--line);padding:14px;}
+.idcard-gallery-name{color:var(--gray);font-size:12px;margin-bottom:10px;}
+.idcard-gallery-item img{width:100%;border-radius:6px;display:block;}
+.idcard-missing{color:var(--gray-dim);font-size:12px;font-style:italic;}
+
+/* ---------- ADMIN PAGE ---------- */
+.admin-wrap{max-width:480px;margin:0 auto;padding:100px 20px;}
+.admin-wrap .mono{color:var(--lime);font-size:13px;letter-spacing:0.06em;}
+.admin-wrap h1{font-size:clamp(30px,5vw,44px);text-transform:uppercase;margin:14px 0 10px;}
+.admin-wrap>p{color:var(--gray);font-size:14px;margin-bottom:34px;}
+.admin-card{border:1px solid var(--line);padding:30px;}
+.admin-card .field{margin-bottom:20px;}
+.enter-btn{width:100%;background:var(--lime);color:#000;padding:16px;font-family:'JetBrains Mono';font-weight:700;font-size:13px;letter-spacing:0.05em;}
+.enter-btn:hover{background:#e8ff7a;}
+.enter-btn:disabled{opacity:0.7;}
+.locked-note{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--gray-dim);font-family:'JetBrains Mono';font-size:11px;letter-spacing:0.04em;margin-top:20px;text-transform:uppercase;}
+.admin-error{color:var(--pink);font-family:'JetBrains Mono';font-size:12px;margin-top:-6px;margin-bottom:16px;display:none;}
+
+/* ---------- DASHBOARD ---------- */
+.dash-head{display:flex;justify-content:space-between;align-items:center;padding:50px 0 30px;flex-wrap:wrap;gap:16px;}
+.dash-head h1{font-size:clamp(28px,4vw,44px);text-transform:uppercase;}
+.dash-actions{display:flex;gap:10px;}
+.btn-ghost{border:1px solid var(--line);background:transparent;color:var(--white);padding:11px 18px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:6px;}
+.btn-ghost:hover{border-color:var(--white);}
+.btn-lime{background:var(--lime);color:#000;padding:11px 18px;font-family:'JetBrains Mono';font-weight:700;font-size:12px;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:6px;}
+.btn-lime:hover{background:#e8ff7a;}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:26px;}
+.dash-stat{padding:22px 24px;border-right:1px solid var(--line);}
+.dash-stat:last-child{border-right:none;}
+.dash-stat-top{display:flex;align-items:center;gap:6px;color:var(--gray-dim);font-family:'JetBrains Mono';font-size:11px;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;}
+.dash-stat-num{font-family:'Space Grotesk';font-weight:700;font-size:28px;}
+.dash-stat-num.approved{color:var(--lime);}
+.dash-stat-num.pending{color:var(--cyan);}
+.dash-stat-num.rejected{color:var(--pink);}
+@media(max-width:720px){.dash-stats{grid-template-columns:repeat(2,1fr);}}
+.dash-filters{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+.dash-filters input,.dash-filters select{
+  background:var(--bg-alt);border:1px solid var(--line);color:var(--white);padding:12px 14px;font-size:13px;
+}
+.dash-filters input{flex:1;min-width:220px;}
+.dash-filters input:focus,.dash-filters select:focus{border-color:var(--lime);}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);}
+thead th{
+  text-align:left;padding:14px 20px;font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);
+  letter-spacing:0.05em;text-transform:uppercase;border-bottom:1px solid var(--line);
+}
+tbody td{padding:18px 20px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#101214;}
+.team-name{font-family:'Space Grotesk';font-weight:700;font-size:15px;}
+.team-sub{color:var(--gray-dim);font-size:12px;margin-top:2px;}
+.badge{
+  display:inline-block;padding:5px 12px;font-family:'JetBrains Mono';font-size:11px;font-weight:700;
+  letter-spacing:0.04em;border-radius:3px;text-transform:uppercase;
+}
+.badge.pending{background:rgba(167,139,250,0.15);color:var(--cyan);}
+.badge.approved{background:rgba(47,217,197,0.15);color:var(--lime);}
+.badge.rejected{background:rgba(242,75,147,0.15);color:var(--pink);}
+.action-icons{display:flex;gap:8px;}
+.icon-btn{
+  width:30px;height:30px;border:1px solid var(--line);background:transparent;color:var(--gray);
+  display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:13px;transition:.15s;
+}
+.icon-btn:hover{border-color:var(--white);color:var(--white);}
+.icon-btn.approve:hover{border-color:var(--lime);color:var(--lime);}
+.icon-btn.reject:hover{border-color:var(--pink);color:var(--pink);}
+.icon-btn.del:hover{background:var(--pink);border-color:var(--pink);color:#000;}
+.showing-row{font-family:'JetBrains Mono';font-size:12px;color:var(--gray-dim);margin-top:16px;}
+.showing-row b{color:var(--white);}
+.empty-state{padding:60px 20px;text-align:center;color:var(--gray-dim);font-family:'JetBrains Mono';font-size:13px;}
+
+/* toast */
+.toast{
+  position:fixed;top:22px;right:22px;background:#111;border:1px solid var(--line);border-top:3px solid var(--lime);
+  padding:16px 22px;font-family:'JetBrains Mono';font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;
+  z-index:999;transform:translateX(140%);transition:transform .3s ease;box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+.toast.show{transform:translateX(0);}
+.toast .dot{color:var(--lime);}
+
+@media(max-width:720px){section{padding:64px 0;}.cta{padding:80px 0;}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#/" class="logo">
+    <span class="logo-grid"><i style="background:var(--cyan)"></i><i style="background:#1a1926"></i><i style="background:#1a1926"></i><i style="background:var(--pink)"></i></span>
+    <span class="logo-text"><span class="prompt">&gt;</span>byte_brainiacs</span>
+  </a>
+  <div class="nav-links">
+    <a href="#/" data-route="/">HOME</a>
+    <a href="#/register" data-route="/register">REGISTER</a>
+    <a href="#/admin" data-route="/admin">ADMIN</a>
+  </div>
+</nav>
+
+<!-- ============ HOME ============ -->
+<div class="page" id="page-home">
+
+  <div class="hero">
+    <div class="hero-cubes" aria-hidden="true">
+      <div class="deco-grid">
+        <i style="background:var(--cyan)"></i><i></i><i style="background:var(--pink)"></i><i></i>
+        <i></i><i style="background:var(--lime)"></i><i></i><i style="background:var(--cyan)"></i>
+      </div>
+    </div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow mono">— &gt; SYSTEM.BOOT // HACKATHON_V2026 _</span>
+      <div class="eq-badge mono">
+        <span class="eq-bars"><i></i><i></i><i></i><i></i></span>
+        [ THE ML SHOWDOWN ]
+      </div>
+      <h1><span class="l1">BYTE</span><span class="l2">BRAINIACS</span><span class="l3">HACKATHON.</span></h1>
+      <p class="sub">48 hours. 3 humans per team. One raw, chaotic, caffeine-powered sprint to build something the world hasn't seen yet. Show up. Ship code. Get paid.</p>
+      <div class="btn-row">
+        <a href="#/register" class="btn btn-primary">REGISTER YOUR TEAM →</a>
+        <a href="#tracks" class="btn btn-outline">LEARN MORE ›</a>
+      </div>
+      <div class="stats-row">
+        <div class="stat-cell"><div class="stat-num">₹8K</div><div class="stat-label">Prize Pool</div></div>
+        <div class="stat-cell"><div class="stat-num">48h</div><div class="stat-label">Non-Stop</div></div>
+        <div class="stat-cell"><div class="stat-num">1500+</div><div class="stat-label">Hackers</div></div>
+        <div class="stat-cell"><div class="stat-num">7</div><div class="stat-label">Tracks</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker mono">
+      <span>BUILD. BREAK. SHIP.</span><span>48 HOURS.</span><span>₹8,000 IN PRIZES.</span><span>AUGUST 21–23, 2026.</span>
+      <span>BUILD. BREAK. SHIP.</span><span>48 HOURS.</span><span>₹8,000 IN PRIZES.</span><span>AUGUST 21–23, 2026.</span>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <span class="eyebrow mono">// ABOUT.MD</span>
+        <h2>WHAT IS BYTE BRAINIACS?</h2>
+      </div>
+      <div>
+        <p>Byte Brainiacs is a 48-hour hackathon for builders who'd rather write code than talk about writing code. We bring together <span class="hl">1,500+ hackers</span> across seven tracks — from AI to climate — under one roof, one deadline, one shot.</p>
+        <p>We provide the space, the mentors, the food, and the sponsors. You bring the ideas, the keyboards, and the willingness to sleep on a beanbag next to someone you just met. At the end, three teams walk away with a check. Everyone walks away with something built.</p>
+        <div class="info-cards">
+          <div class="info-card">
+            <div class="ic-top">📅 WHEN</div>
+            <div class="ic-val">August 21–23, 2026</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-top">📍 WHERE</div>
+            <div class="ic-val">SVKM's Narsee Monjee College of Commerce &amp; Economics
+              <a href="https://maps.google.com/?q=SVKM's+Narsee+Monjee+College+of+Commerce+and+Economics" target="_blank" rel="noopener" class="map-link mono" title="Open in Google Maps">🗺️ View on Maps</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tracks">
+    <div class="wrap">
+      <div class="tracks-head">
+        <h2>SEVEN WAYS IN.</h2>
+        <p>Pick a track that fits your idea — or don't. Open Innovation exists for a reason.</p>
+      </div>
+      <div class="tracks-grid">
+        <div class="track-card"><div class="track-icon" style="color:var(--cyan);border-color:#332f4a;">◎</div><div class="track-num">Track / 01</div><div class="track-name">AI &amp; Machine Learning</div></div>
+        <div class="track-card"><div class="track-icon" style="color:var(--pink);border-color:#3d2233;">⚙</div><div class="track-num">Track / 02</div><div class="track-name">Web3 &amp; Blockchain</div></div>
+        <div class="track-card"><div class="track-icon" style="color:var(--lime);border-color:#1f3934;">🏆</div><div class="track-num">Track / 03</div><div class="track-name">FinTech</div></div>
+        <div class="track-card"><div class="track-icon" style="color:var(--cyan);border-color:#332f4a;">⚡</div><div class="track-num">Track / 04</div><div class="track-name">HealthTech</div></div>
+        <div class="track-card hl"><div class="track-icon" style="color:var(--lime);border-color:#1f3934;">🌱</div><div class="track-num">Track / 05</div><div class="track-name">Climate &amp; Sustainability</div></div>
+        <div class="track-card"><div class="track-icon" style="color:var(--pink);border-color:#3d2233;">&lt;/&gt;</div><div class="track-num">Track / 06</div><div class="track-name">Developer Tools</div></div>
+        <div class="track-card"><div class="track-icon" style="color:var(--lime);border-color:#1f3934;">&gt;_</div><div class="track-num">Track / 07</div><div class="track-name">Open Innovation</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="wrap">
+      <span class="eyebrow mono">// SCHEDULE</span>
+      <h2 style="font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;margin-bottom:40px;">THE 48-HOUR BLUEPRINT.</h2>
+      <div class="sched-grid">
+        <div class="sched-card">
+          <div class="sched-day mono">DAY 00</div>
+          <div class="sched-date mono">AUG 21</div>
+          <div class="sched-title">Opening Ceremony</div>
+          <div class="sched-desc">Keynote, team formation, and kickoff at 6PM sharp.</div>
+        </div>
+        <div class="sched-card">
+          <div class="sched-day mono">DAY 01</div>
+          <div class="sched-date mono">AUG 22</div>
+          <div class="sched-title">Hack Begins</div>
+          <div class="sched-desc">Full-day build session, mentor office hours, midnight snacks.</div>
+        </div>
+        <div class="sched-card">
+          <div class="sched-day mono">DAY 02</div>
+          <div class="sched-date mono">AUG 23</div>
+          <div class="sched-title">Demo &amp; Awards</div>
+          <div class="sched-desc">Final submissions, judging, and the grand prize reveal.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prizes">
+    <div class="wrap">
+      <span class="eyebrow mono">// PRIZES</span>
+      <h2 style="font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;margin-bottom:40px;">GET PAID TO BUILD.</h2>
+      <div class="prize-grid">
+        <div class="prize-card">
+          <div class="prize-num c1">01</div>
+          <div class="prize-label">1st Rank</div>
+          <div class="prize-amt">₹5,000</div>
+        </div>
+        <div class="prize-card">
+          <div class="prize-num c2">02</div>
+          <div class="prize-label">2nd Rank</div>
+          <div class="prize-amt">₹2,000</div>
+        </div>
+        <div class="prize-card">
+          <div class="prize-num c3">03</div>
+          <div class="prize-label">3rd Rank</div>
+          <div class="prize-amt">₹1,000</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sponsor-strip">
+    <div class="sponsor-track">
+      <span>CLOUDFLARE</span><span>ANTHROPIC</span><span>NVIDIA</span><span>OPENAI</span>
+      <span>CLOUDFLARE</span><span>ANTHROPIC</span><span>NVIDIA</span><span>OPENAI</span>
+    </div>
+  </div>
+
+  <section id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <span class="eyebrow mono">// FAQ</span>
+        <h2>COMMON QUESTIONS.</h2>
+      </div>
+      <div>
+        <div class="faq-item">
+          <div class="faq-q">Who can participate? <span class="chev">›</span></div>
+          <div class="faq-a"><p>BSc-IT and BSc-CS students.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Team size? <span class="chev">›</span></div>
+          <div class="faq-a"><p>Solo or up to 3 members. You can register solo and merge with others onsite.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Is there a fee? <span class="chev">›</span></div>
+          <div class="faq-a"><p>₹25 per member.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What can I build? <span class="chev">›</span></div>
+          <div class="faq-a"><p>Anything that fits a track. Original work only. AI assistants allowed and encouraged.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div class="wrap">
+      <span class="mono">$ ./register.sh</span>
+      <h2>SHIP SOMETHING YOU'RE PROUD OF.</h2>
+      <p>Spots are limited. Bring your team, your ideas, and one solid backup charger.</p>
+      <a href="#/register" class="btn btn-primary">RESERVE YOUR SPOT →</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap foot-grid">
+      <a href="#/" class="logo" style="font-size:13px;">
+        <span class="logo-grid" style="width:20px;height:20px;"><i style="background:var(--cyan)"></i><i style="background:#1a1926"></i><i style="background:#1a1926"></i><i style="background:var(--pink)"></i></span>
+        <span class="logo-text"><span class="prompt">&gt;</span>byte_brainiacs</span>
+      </a>
+      <div class="foot-links">
+        <a href="#about">About</a><a href="#tracks">Tracks</a><a href="#faq">FAQ</a><a href="#/register">Register</a>
+      </div>
+      <div class="foot-copy">© 2026 BYTE BRAINIACS. ALL RIGHTS RESERVED.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ REGISTER ============ -->
+<div class="page" id="page-register">
+  <div class="wrap" style="max-width:900px;">
+    <div class="reg-header">
+      <span class="mono">// REGISTER.NEW</span>
+      <h1>JOIN THE HACK.</h1>
+      <p>Solo or up to 3 members. Fill in real details — we'll email everyone with logistics.</p>
+    </div>
+
+    <div class="card-block">
+      <div class="card-block-head"><span class="tag">👥 Team Information</span></div>
+      <div class="field-grid">
+        <div class="field"><label>Team Name <span class="req">*</span></label><input id="teamName" placeholder="e.g. NULL_POINTERS"></div>
+        <div class="field"><label>Track <span class="req">*</span></label>
+          <select id="teamTrack">
+            <option>AI &amp; Machine Learning</option>
+            <option>Web3 &amp; Blockchain</option>
+            <option>FinTech</option>
+            <option>HealthTech</option>
+            <option>Climate &amp; Sustainability</option>
+            <option>Developer Tools</option>
+            <option>Open Innovation</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="membersContainer"></div>
+
+    <button class="add-teammate" id="addTeammateBtn">+ ADD TEAMMATE (<span id="memberCountLabel">1</span>/3)</button>
+
+    <div class="fee-box">
+      <div class="fee-row">
+        <span class="fee-label mono">ENTRY FEE</span>
+        <span class="fee-calc mono" id="feeCalc">₹25 × 1 member</span>
+      </div>
+      <div class="fee-total mono">₹<span id="feeTotal">25</span></div>
+    </div>
+
+    <div class="reg-footer">
+      <div class="team-size-label">TEAM SIZE: <b id="teamSizeLabel">1</b> / 3</div>
+      <button class="btn btn-primary" id="submitRegBtn">PROCEED TO PAYMENT →</button>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+</div>
+
+<!-- ============ PAYMENT MODAL ============ -->
+<div class="pay-overlay" id="payOverlay">
+  <div class="pay-modal">
+    <div class="pay-head">
+      <span class="mono" style="color:var(--lime);font-size:12px;letter-spacing:0.08em;">// SECURE_CHECKOUT.SSL</span>
+      <button class="pay-close" id="payClose">✕</button>
+    </div>
+
+    <div class="pay-step" id="payStepAmount">
+      <div class="pay-amount-row">
+        <div>
+          <div class="pay-sub">Team</div>
+          <div class="pay-team" id="payTeamName">—</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pay-sub">Amount payable</div>
+          <div class="pay-amount">₹<span id="payAmount">0</span></div>
+        </div>
+      </div>
+      <div class="pay-methods">
+        <button class="pay-method active" data-method="upi">📱 UPI</button>
+        <button class="pay-method" data-method="card">💳 Card</button>
+      </div>
+
+      <div id="payFormUpi" class="pay-form">
+        <div class="field"><label>UPI ID</label><input id="upiId" placeholder="yourname@upi"></div>
+      </div>
+      <div id="payFormCard" class="pay-form" style="display:none;">
+        <div class="field"><label>Card Number</label><input id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+        <div class="field-grid">
+          <div class="field"><label>Expiry</label><input id="cardExp" placeholder="MM/YY" maxlength="5"></div>
+          <div class="field"><label>CVV</label><input id="cardCvv" placeholder="•••" maxlength="3"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" id="payNowBtn">PAY ₹<span id="payNowAmount">0</span> →</button>
+      <div class="pay-secure mono">🔒 Test mode — no real money is charged</div>
+    </div>
+
+    <div class="pay-step" id="payStepProcessing" style="display:none;">
+      <div class="pay-spinner"></div>
+      <div class="pay-processing-text mono">PROCESSING PAYMENT…</div>
+      <div class="pay-processing-sub">Do not close this window</div>
+    </div>
+
+    <div class="pay-step" id="payStepSuccess" style="display:none;">
+      <div class="pay-check">✓</div>
+      <div class="pay-success-title">Payment Successful</div>
+      <div class="pay-success-sub">Transaction ID: <span id="payTxnId" class="mono">—</span></div>
+      <div class="pay-success-amt mono">₹<span id="paySuccessAmount">0</span> paid</div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:24px;" id="payDoneBtn">DONE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <span class="mono">$ sudo access.sh</span>
+    <h1>ADMIN ACCESS.</h1>
+    <p>Restricted zone. Credentials required.</p>
+    <div class="admin-card">
+      <div class="field"><label>Username</label><input id="adminUser" placeholder="admin"></div>
+      <div class="field"><label>Password</label><input id="adminPass" type="password" placeholder="••••••••"></div>
+      <div class="admin-error" id="adminError">Invalid credentials. Try again.</div>
+      <button class="enter-btn" id="adminLoginBtn">ENTER DASHBOARD →</button>
+    </div>
+    <div class="locked-note">🔒 ALL ACCESS IS LOGGED.</div>
+    <p style="text-align:center;margin-top:26px;font-family:'JetBrains Mono';font-size:11px;color:var(--gray-dim);">demo credentials — username <b style="color:var(--gray)">admin</b> / password <b style="color:var(--gray)">brainiacs2026</b></p>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="page" id="page-dashboard">
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <span class="mono" style="color:var(--lime);font-size:13px;">// ADMIN.DASHBOARD</span>
+        <h1>REGISTRATIONS.</h1>
+      </div>
+      <div class="dash-actions">
+        <button class="btn-ghost" id="refreshBtn">↻ REFRESH</button>
+        <button class="btn-lime" id="exportBtn">⬇ EXPORT CSV</button>
+        <button class="btn-ghost" id="logoutBtn">[← LOGOUT]</button>
+      </div>
+    </div>
+
+    <div class="dash-stats">
+      <div class="dash-stat"><div class="dash-stat-top">👥 TOTAL TEAMS</div><div class="dash-stat-num" id="statTotal">0</div></div>
+      <div class="dash-stat"><div class="dash-stat-top">✓ APPROVED</div><div class="dash-stat-num approved" id="statApproved">0</div></div>
+      <div class="dash-stat"><div class="dash-stat-top">◷ PENDING</div><div class="dash-stat-num pending" id="statPending">0</div></div>
+      <div class="dash-stat"><div class="dash-stat-top">✕ REJECTED</div><div class="dash-stat-num rejected" id="statRejected">0</div></div>
+    </div>
+
+    <div class="dash-filters">
+      <input id="searchInput" placeholder="🔍 Search team, member, email, college...">
+      <select id="statusFilter">
+        <option value="all">STATUS: ALL</option>
+        <option value="pending">STATUS: PENDING</option>
+        <option value="approved">STATUS: APPROVED</option>
+        <option value="rejected">STATUS: REJECTED</option>
+      </select>
+      <select id="trackFilter"><option value="all">Track: all</option></select>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Team</th><th>Track</th><th>Size</th><th>Payment</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
+      </thead>
+      <tbody id="regTableBody"></tbody>
+    </table>
+    <div class="showing-row" id="showingRow"></div>
+    <div style="height:80px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot">●</span><span id="toastMsg">Marked approved</span></div>
+
+<div class="idcard-overlay" id="idcardOverlay">
+  <div class="idcard-modal">
+    <div class="pay-head">
+      <span class="mono" style="color:var(--lime);font-size:12px;letter-spacing:0.08em;">// STUDENT_ID_CARDS</span>
+      <button class="pay-close" id="idcardClose">✕</button>
+    </div>
+    <div class="idcard-gallery" id="idcardGallery"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- ROUTER ---------------- */
+const pages = ['home','register','admin','dashboard'];
+function render(){
+  const hash = location.hash.replace('#','') || '/';
+  let route = 'home';
+  if(hash.startsWith('/register')) route='register';
+  else if(hash.startsWith('/admin/dashboard')) route = isAdmin() ? 'dashboard' : 'admin';
+  else if(hash.startsWith('/admin')) route = isAdmin() ? 'dashboard' : 'admin';
+  else route='home';
+
+  pages.forEach(p=>document.getElementById('page-'+p).classList.toggle('active', p===route));
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    const r = a.dataset.route;
+    a.classList.toggle('active', (r==='/'&&route==='home')||(r==='/register'&&route==='register')||(r==='/admin'&&(route==='admin'||route==='dashboard')));
+  });
+  if(route==='register') buildMembers();
+  if(route==='dashboard') renderDashboard();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+
+/* ---------------- EMAILJS CONFIG ---------------- */
+/* 1. Create a free account at https://www.emailjs.com
+   2. Add an Email Service (e.g. Gmail) -> copy the SERVICE ID
+   3. Create an Email Template with variables: {{to_email}} {{team_name}} {{team_id}} {{lead_name}}
+      -> copy the TEMPLATE ID
+   4. Account -> General -> copy your PUBLIC KEY
+   5. Paste all three below. That's it — approvals will send real emails. */
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+const EMAILJS_READY = EMAILJS_PUBLIC_KEY!=='YOUR_PUBLIC_KEY' && typeof emailjs!=='undefined';
+if(EMAILJS_READY){ emailjs.init(EMAILJS_PUBLIC_KEY); }
+
+function generateTeamId(){
+  const rand = Math.random().toString(36).slice(2,7).toUpperCase();
+  return `BB26-${rand}`;
+}
+
+function sendApprovalEmail(reg){
+  const leadMember = (reg.members && reg.members[0]) || {};
+  const toEmail = leadMember.email || reg.leadEmail || '';
+  if(!toEmail){ showToast('No lead email on file — cannot send mail'); return; }
+
+  const payload = {
+    to_email: toEmail,
+    team_name: reg.team,
+    team_id: reg.teamId,
+    lead_name: reg.lead
+  };
+
+  if(EMAILJS_READY){
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, payload)
+      .then(()=> showToast(`✓ Approval mail sent to ${toEmail}`))
+      .catch(()=>{ showToast('Email failed to send — showing preview instead'); showEmailPreview(payload); });
+  } else {
+    /* EmailJS not configured yet — show an on-screen preview so the flow is still visible */
+    showEmailPreview(payload);
+  }
+}
+
+function showEmailPreview(payload){
+  const existing = document.getElementById('emailPreviewOverlay');
+  if(existing) existing.remove();
+  const div = document.createElement('div');
+  div.id = 'emailPreviewOverlay';
+  div.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;display:flex;align-items:center;justify-content:center;';
+  div.innerHTML = `
+    <div style="background:var(--bg-alt);border:1px solid var(--line);max-width:420px;width:90%;padding:28px;border-radius:8px;">
+      <div class="mono" style="color:var(--lime);font-size:11px;letter-spacing:0.08em;margin-bottom:14px;">// EMAIL PREVIEW (EmailJS not yet configured)</div>
+      <div style="font-family:'Space Grotesk';font-weight:700;font-size:18px;margin-bottom:10px;">Registration Successful ✓</div>
+      <p style="color:var(--gray);font-size:14px;line-height:1.6;">To: <b style="color:var(--white)">${payload.to_email}</b></p>
+      <p style="color:var(--gray);font-size:14px;line-height:1.6;margin-top:10px;">Hi ${payload.lead_name}, your team <b style="color:var(--white)">${payload.team_name}</b> is confirmed for Byte Brainiacs!</p>
+      <p style="color:var(--gray);font-size:14px;line-height:1.6;margin-top:6px;">Your Team ID: <b class="mono" style="color:var(--lime)">${payload.team_id}</b></p>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:20px;" onclick="document.getElementById('emailPreviewOverlay').remove()">CLOSE</button>
+    </div>`;
+  document.body.appendChild(div);
+}
+
+
+/* ---------------- REGISTER FORM ---------------- */
+let members = [{lead:true}];
+function buildMembers(){
+  const c = document.getElementById('membersContainer');
+  c.innerHTML='';
+  members.forEach((m,i)=>{
+    const div = document.createElement('div');
+    div.className='card-block';
+    div.innerHTML = `
+      <div class="card-block-head">
+        <span class="tag">👤 Member ${i+1}${i===0?' // Team Lead':''}</span>
+        ${i>0?`<button class="remove-btn" data-idx="${i}">− REMOVE</button>`:''}
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Full Name <span class="req">*</span></label><input placeholder="Jane Doe" data-f="name" data-i="${i}"></div>
+        <div class="field"><label>${i===0?'Gmail Address (used to send your approval mail)':'Email'} <span class="req">*</span></label><input placeholder="${i===0?'yourname@gmail.com':'jane@college.edu'}" data-f="email" data-i="${i}"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Phone <span class="req">*</span></label><input placeholder="+91 98765 43210" data-f="phone" data-i="${i}"></div>
+        <div class="field"><label>College / Institution <span class="req">*</span></label><input placeholder="Your college" data-f="college" data-i="${i}"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>GitHub (optional)</label><input placeholder="github.com/username" data-f="github" data-i="${i}"></div>
+        <div class="field"><label>LinkedIn (optional)</label><input placeholder="linkedin.com/in/username" data-f="linkedin" data-i="${i}"></div>
+      </div>
+      <div class="field">
+        <label>Student ID Card <span class="req">*</span></label>
+        <div class="idcard-upload" data-idx="${i}">
+          <input type="file" accept="image/*" data-idcard="${i}" id="idcard-input-${i}" style="display:none;">
+          <label for="idcard-input-${i}" class="idcard-drop" id="idcard-drop-${i}">
+            <span class="idcard-icon">🪪</span>
+            <span class="idcard-text">Upload a photo of your student ID<br><span class="idcard-hint">JPG or PNG, under 4MB</span></span>
+          </label>
+          <div class="idcard-preview" id="idcard-preview-${i}" style="display:none;">
+            <img id="idcard-img-${i}">
+            <div class="idcard-preview-meta">
+              <span class="idcard-filename" id="idcard-filename-${i}"></span>
+              <button type="button" class="idcard-remove" data-removeidcard="${i}">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    c.appendChild(div);
+  });
+  document.querySelectorAll('.remove-btn').forEach(b=>b.addEventListener('click', e=>{
+    members.splice(parseInt(e.target.dataset.idx),1);
+    buildMembers(); updateCounters();
+  }));
+  document.querySelectorAll('[data-idcard]').forEach(inp=>inp.addEventListener('change', e=>{
+    const idx = parseInt(e.target.dataset.idcard);
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 4*1024*1024){ showToast('Image must be under 4MB'); e.target.value=''; return; }
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      members[idx] = members[idx]||{};
+      members[idx].idcard = ev.target.result;
+      members[idx].idcardName = file.name;
+      document.getElementById('idcard-img-'+idx).src = ev.target.result;
+      document.getElementById('idcard-filename-'+idx).textContent = file.name;
+      document.getElementById('idcard-drop-'+idx).style.display='none';
+      document.getElementById('idcard-preview-'+idx).style.display='flex';
+    };
+    reader.readAsDataURL(file);
+  }));
+  document.querySelectorAll('[data-removeidcard]').forEach(btn=>btn.addEventListener('click', e=>{
+    const idx = parseInt(e.target.dataset.removeidcard);
+    members[idx].idcard = null;
+    document.getElementById('idcard-input-'+idx).value='';
+    document.getElementById('idcard-drop-'+idx).style.display='flex';
+    document.getElementById('idcard-preview-'+idx).style.display='none';
+  }));
+  updateCounters();
+}
+function updateCounters(){
+  document.getElementById('memberCountLabel').textContent = members.length;
+  document.getElementById('teamSizeLabel').textContent = members.length;
+  document.getElementById('addTeammateBtn').disabled = members.length>=3;
+  const fee = members.length * 25;
+  document.getElementById('feeCalc').textContent = `₹25 × ${members.length} member${members.length>1?'s':''}`;
+  document.getElementById('feeTotal').textContent = fee;
+}
+document.getElementById('addTeammateBtn').addEventListener('click', ()=>{
+  if(members.length<3){ members.push({}); buildMembers(); }
+});
+let pendingRegistration = null;
+document.getElementById('submitRegBtn').addEventListener('click', ()=>{
+  const teamName = document.getElementById('teamName').value.trim();
+  const track = document.getElementById('teamTrack').value;
+  if(!teamName){ showToast('Please enter a team name'); return; }
+  const lead = document.querySelector('[data-f="name"][data-i="0"]').value.trim();
+  if(!lead){ showToast('Team lead name is required'); return; }
+  const leadEmail = document.querySelector('[data-f="email"][data-i="0"]').value.trim();
+  if(!/^[^\s@]+@gmail\.com$/i.test(leadEmail)){ showToast('Team lead must enter a valid Gmail address'); return; }
+  for(let i=0;i<members.length;i++){
+    const nameVal = document.querySelector(`[data-f="name"][data-i="${i}"]`).value.trim();
+    if(!nameVal){ showToast(`Member ${i+1}: name is required`); return; }
+    if(!members[i] || !members[i].idcard){ showToast(`Member ${i+1}: please upload a student ID card`); return; }
+  }
+  const memberData = members.map((m,i)=>({
+    name: document.querySelector(`[data-f="name"][data-i="${i}"]`).value.trim(),
+    email: document.querySelector(`[data-f="email"][data-i="${i}"]`).value.trim(),
+    idcardName: m.idcardName || '',
+    idcard: m.idcard || ''
+  }));
+  pendingRegistration = {
+    id:'T'+Date.now(),
+    team:teamName,
+    track:track,
+    size:members.length,
+    status:'pending',
+    lead:lead,
+    members:memberData,
+    fee: members.length*25
+  };
+  openPayment(pendingRegistration.fee, teamName);
+});
+
+/* ---------------- PAYMENT GATEWAY (simulated) ---------------- */
+function openPayment(amount, teamName){
+  document.getElementById('payTeamName').textContent = teamName;
+  document.getElementById('payAmount').textContent = amount;
+  document.getElementById('payNowAmount').textContent = amount;
+  document.getElementById('payStepAmount').style.display='block';
+  document.getElementById('payStepProcessing').style.display='none';
+  document.getElementById('payStepSuccess').style.display='none';
+  document.getElementById('payOverlay').classList.add('show');
+}
+function closePayment(){
+  document.getElementById('payOverlay').classList.remove('show');
+}
+document.getElementById('payClose').addEventListener('click', closePayment);
+document.getElementById('payOverlay').addEventListener('click', e=>{
+  if(e.target.id==='payOverlay') closePayment();
+});
+document.querySelectorAll('.pay-method').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.pay-method').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const isUpi = btn.dataset.method==='upi';
+    document.getElementById('payFormUpi').style.display = isUpi ? 'block':'none';
+    document.getElementById('payFormCard').style.display = isUpi ? 'none':'block';
+  });
+});
+document.getElementById('payNowBtn').addEventListener('click', ()=>{
+  const method = document.querySelector('.pay-method.active').dataset.method;
+  if(method==='upi'){
+    const upi = document.getElementById('upiId').value.trim();
+    if(!upi.includes('@')){ showToast('Enter a valid UPI ID'); return; }
+  } else {
+    const num = document.getElementById('cardNum').value.replace(/\s/g,'');
+    const exp = document.getElementById('cardExp').value.trim();
+    const cvv = document.getElementById('cardCvv').value.trim();
+    if(num.length<12 || !exp.includes('/') || cvv.length<3){ showToast('Enter valid card details'); return; }
+  }
+  document.getElementById('payStepAmount').style.display='none';
+  document.getElementById('payStepProcessing').style.display='flex';
+  setTimeout(()=>{
+    const txnId = 'BB'+Math.random().toString(36).slice(2,10).toUpperCase();
+    document.getElementById('payTxnId').textContent = txnId;
+    document.getElementById('paySuccessAmount').textContent = pendingRegistration ? pendingRegistration.fee : document.getElementById('payAmount').textContent;
+    document.getElementById('payStepProcessing').style.display='none';
+    document.getElementById('payStepSuccess').style.display='flex';
+
+    if(pendingRegistration){
+      const regs = getRegs();
+      pendingRegistration.paymentStatus = 'paid';
+      pendingRegistration.txnId = txnId;
+      regs.push(pendingRegistration);
+      saveRegs(regs);
+    }
+  }, 1800);
+});
+document.getElementById('payDoneBtn').addEventListener('click', ()=>{
+  closePayment();
+  showToast('Registration submitted & payment received!');
+  document.getElementById('teamName').value='';
+  members=[{lead:true}];
+  pendingRegistration=null;
+  setTimeout(()=>location.hash='#/', 400);
+});
+
+/* ---------------- DATA (localStorage) ---------------- */
+function getRegs(){
+  const raw = localStorage.getItem('bb_registrations');
+  if(!raw){
+    const seed = [
+      {id:'T1_1783838346', team:'T1_1783838346', sub:'Solo', track:'AI/ML', size:1, status:'pending', lead:'Aman', fee:25, paymentStatus:'paid', txnId:'BBDEMO0001'},
+      {id:'T2_NULLPOINTERS', team:'NULL_POINTERS', sub:'Ada + 1', track:'AI & Machine Learning', size:2, status:'pending', lead:'Ada', fee:50, paymentStatus:'paid', txnId:'BBDEMO0002'}
+    ];
+    localStorage.setItem('bb_registrations', JSON.stringify(seed));
+    return seed;
+  }
+  return JSON.parse(raw);
+}
+function saveRegs(regs){ localStorage.setItem('bb_registrations', JSON.stringify(regs)); }
+
+
+/* ---------------- ADMIN AUTH ---------------- */
+function isAdmin(){ return sessionStorage.getItem('bb_admin')==='1'; }
+document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value.trim();
+  const btn = document.getElementById('adminLoginBtn');
+  const err = document.getElementById('adminError');
+  btn.textContent='VERIFYING... →'; btn.disabled=true;
+  setTimeout(()=>{
+    if(u==='admin' && p==='brainiacs2026'){
+      sessionStorage.setItem('bb_admin','1');
+      err.style.display='none';
+      location.hash='#/admin/dashboard';
+      render();
+    } else {
+      err.style.display='block';
+    }
+    btn.textContent='ENTER DASHBOARD →'; btn.disabled=false;
+  }, 600);
+});
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  sessionStorage.removeItem('bb_admin');
+  location.hash='#/admin';
+  render();
+});
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  const regs = getRegs();
+  document.getElementById('statTotal').textContent = regs.length;
+  document.getElementById('statApproved').textContent = regs.filter(r=>r.status==='approved').length;
+  document.getElementById('statPending').textContent = regs.filter(r=>r.status==='pending').length;
+  document.getElementById('statRejected').textContent = regs.filter(r=>r.status==='rejected').length;
+
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const statusF = document.getElementById('statusFilter').value;
+  const trackF = document.getElementById('trackFilter').value;
+
+  let filtered = regs.filter(r=>{
+    const matchesSearch = !search || (r.team+r.lead+(r.track||'')).toLowerCase().includes(search);
+    const matchesStatus = statusF==='all' || r.status===statusF;
+    const matchesTrack = trackF==='all' || r.track===trackF;
+    return matchesSearch && matchesStatus && matchesTrack;
+  });
+
+  const tbody = document.getElementById('regTableBody');
+  if(filtered.length===0){
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No registrations match your filters.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(r=>`
+      <tr>
+        <td><div class="team-name">${r.team}</div><div class="team-sub">${r.sub||(r.lead||'')}</div></td>
+        <td>${r.track}</td>
+        <td>${r.size}</td>
+        <td>
+          <div class="pay-cell">
+            <span class="badge ${r.paymentStatus==='paid'?'approved':'pending'}">${r.paymentStatus==='paid'?'paid ₹'+(r.fee||''):'unpaid'}</span>
+            ${r.members ? `<button class="idcard-view-btn" data-idcards='${JSON.stringify(r.members.map(m=>({n:m.name,i:m.idcard})))}'>🪪 IDs</button>` : ''}
+          </div>
+        </td>
+        <td><span class="badge ${r.status}">${r.status}</span>${r.teamId?`<div class="team-sub mono" style="margin-top:4px;color:var(--lime);">${r.teamId}</div>`:''}</td>
+        <td>
+          <div class="action-icons" style="justify-content:flex-end;">
+            <button class="icon-btn approve" title="Approve" data-act="approve" data-id="${r.id}">✓</button>
+            <button class="icon-btn reject" title="Reject" data-act="reject" data-id="${r.id}">✕</button>
+            <button class="icon-btn del" title="Delete" data-act="delete" data-id="${r.id}">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('showingRow').innerHTML = `SHOWING <b>${filtered.length}</b> OF <b>${regs.length}</b> REGISTRATIONS`;
+
+  document.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = e.currentTarget.dataset.id;
+      const act = e.currentTarget.dataset.act;
+      let regs = getRegs();
+      if(act==='delete'){
+        regs = regs.filter(r=>r.id!==id);
+        showToast('Registration deleted');
+      } else if(act==='approve'){
+        regs = regs.map(r=>{
+          if(r.id!==id) return r;
+          const alreadyApproved = r.status==='approved' && r.teamId;
+          const updated = {...r, status:'approved', teamId: r.teamId || generateTeamId()};
+          if(!alreadyApproved){ sendApprovalEmail(updated); }
+          return updated;
+        });
+        showToast('Marked approved');
+      } else {
+        regs = regs.map(r=> r.id===id ? {...r, status: 'rejected'} : r);
+        showToast('Marked rejected');
+      }
+      saveRegs(regs);
+      renderDashboard();
+    });
+  });
+
+  document.querySelectorAll('.idcard-view-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const data = JSON.parse(e.currentTarget.dataset.idcards);
+      openIdCardViewer(data);
+    });
+  });
+}
+function openIdCardViewer(memberList){
+  const wrap = document.getElementById('idcardGallery');
+  wrap.innerHTML = memberList.map(m=>`
+    <div class="idcard-gallery-item">
+      <div class="idcard-gallery-name mono">${m.n||'Member'}</div>
+      ${m.i ? `<img src="${m.i}">` : `<div class="idcard-missing">No ID uploaded</div>`}
+    </div>
+  `).join('');
+  document.getElementById('idcardOverlay').classList.add('show');
+}
+document.getElementById('idcardClose').addEventListener('click', ()=>{
+  document.getElementById('idcardOverlay').classList.remove('show');
+});
+document.getElementById('idcardOverlay').addEventListener('click', e=>{
+  if(e.target.id==='idcardOverlay') e.currentTarget.classList.remove('show');
+});
+document.getElementById('searchInput')?.addEventListener('input', renderDashboard);
+document.getElementById('statusFilter')?.addEventListener('change', renderDashboard);
+document.getElementById('trackFilter')?.addEventListener('change', renderDashboard);
+document.getElementById('refreshBtn')?.addEventListener('click', ()=>{ renderDashboard(); showToast('Refreshed'); });
+document.getElementById('exportBtn')?.addEventListener('click', ()=>{
+  const regs = getRegs();
+  const rows = [['Team','Track','Size','Status'], ...regs.map(r=>[r.team,r.track,r.size,r.status])];
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'byte_brainiacs_registrations.csv';
+  a.click();
+  showToast('CSV exported');
+});
+
+/* ---------------- FAQ ACCORDION ---------------- */
+document.querySelectorAll('.faq-item').forEach(item=>{
+  item.addEventListener('click', ()=>item.classList.toggle('open'));
+});
+
+/* ---------------- TOAST ---------------- */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ---------------- INIT ---------------- */
+render();
+</script>
+</body>
+</html>
